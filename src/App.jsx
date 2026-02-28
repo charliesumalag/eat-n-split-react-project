@@ -30,17 +30,22 @@ function Button({children, onClick}) {
 
 const App = () => {
   const [showAddFriend, setShowAddFriend] = useState(false);
-  const [friends, setSFriends] = useState([]);
+  const [friends, setSFriends] = useState(initialFriends);
 
   function handleShowAddFriend() {
     setShowAddFriend(show => !show);
   }
+  function handleAddFriend(friend) {
+    setSFriends(friends => [...friends, friend])
+    setShowAddFriend(false)
+  }
+
 
   return (
     <div className='app'>
       <div className='sidebar'>
-        <FriendsList />
-        {showAddFriend && <FormAddFriend  />}
+        <FriendsList friends={friends} />
+        {showAddFriend && <FormAddFriend setSFriends={setSFriends} onAddFriend={handleAddFriend}  />}
         <Button onClick={handleShowAddFriend}>{showAddFriend ? 'Close' : 'Add friend'}</Button>
       </div>
       <FormSplitBill />
@@ -52,10 +57,7 @@ export default App;
 
 
 
-function FriendsList() {
-  const friends = initialFriends;
-
-
+function FriendsList({friends}) {
   return (
     <ul>
       {friends.map((friend) => <Friend key={friend.id} friend={friend}/>)}
@@ -77,7 +79,7 @@ function Friend({friend}) {
 }
 
 
-function FormAddFriend() {
+function FormAddFriend({setSFriends, onAddFriend}) {
   const [name, setName] = useState('');
   const [image, setImage] = useState('https://i.pravatar.cc/48?u=118836')
 
@@ -93,9 +95,12 @@ function FormAddFriend() {
       balance: 0,
       id: id,
     }
+    onAddFriend(newFriend);
+
+
     setName('');
     setImage('https://i.pravatar.cc/48?u=118836');
-    console.log(newFriend);
+
   }
 
   return (
